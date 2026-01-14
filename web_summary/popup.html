@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网页内容AI总结</title>
+  <style>
+    /* 全局样式重置 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    /* 主体样式 */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      width: 400px;
+      max-height: 600px;
+      background-color: #f5f5f5;
+      color: #333;
+      overflow-y: auto;
+    }
+    
+    /* 容器样式 */
+    .container {
+      padding: 16px;
+    }
+    
+    /* 标题样式 */
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #2d3748;
+      text-align: center;
+    }
+    
+    /* 卡片样式 */
+    .card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    
+    /* 标签样式 */
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #718096;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* 输入框样式 */
+    .input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+    
+    .input:focus {
+      outline: none;
+      border-color: #4299e1;
+      box-shadow: 0 0 0 2px rgba(66, 153, 225, 0.2);
+    }
+    
+    /* 选择器样式 */
+    .select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: white;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    
+    .select:focus {
+      outline: none;
+      border-color: #4299e1;
+      box-shadow: 0 0 0 2px rgba(66, 153, 225, 0.2);
+    }
+    
+    /* 按钮样式 */
+    .button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 8px;
+    }
+    
+    .button-primary {
+      background-color: #4299e1;
+      color: white;
+    }
+    
+    .button-primary:hover {
+      background-color: #3182ce;
+    }
+    
+    .button-primary:active {
+      background-color: #2b6cb0;
+    }
+    
+    .button-secondary {
+      background-color: #e2e8f0;
+      color: #4a5568;
+    }
+    
+    .button-secondary:hover {
+      background-color: #cbd5e0;
+    }
+    
+    .button-secondary:active {
+      background-color: #a0aec0;
+    }
+    
+    /* 总结结果区域 */
+    .summary-section {
+      margin-bottom: 16px;
+    }
+    
+    .summary-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+    
+    .summary-content {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    
+    /* 状态信息样式 */
+    .status {
+      font-size: 12px;
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    
+    .status-success {
+      background-color: #c6f6d5;
+      color: #22543d;
+    }
+    
+    .status-error {
+      background-color: #fed7d7;
+      color: #742a2a;
+    }
+    
+    .status-info {
+      background-color: #bee3f8;
+      color: #2c5282;
+    }
+    
+    .status-loading {
+      background-color: #e2e8f0;
+      color: #4a5568;
+    }
+    
+    /* 分隔线样式 */
+    .divider {
+      height: 1px;
+      background-color: #e2e8f0;
+      margin: 16px 0;
+    }
+    
+    /* 折叠面板样式 */
+    .collapsible {
+      background-color: #f7fafc;
+      cursor: pointer;
+      padding: 12px;
+      width: 100%;
+      border: none;
+      text-align: left;
+      outline: none;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+      margin-bottom: 8px;
+    }
+    
+    .collapsible:hover {
+      background-color: #edf2f7;
+    }
+    
+    .collapsible.active {
+      background-color: #e2e8f0;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    
+    .collapsible:after {
+      content: '▼';
+      font-size: 12px;
+      color: #718096;
+      float: right;
+      margin-left: 5px;
+      transition: transform 0.3s ease;
+    }
+    
+    .collapsible.active:after {
+      transform: rotate(180deg);
+    }
+    
+    /* 折叠内容样式 */
+    .collapsible-content {
+      padding: 0 12px;
+      background-color: white;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      border: 1px solid #e2e8f0;
+      border-top: none;
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 4px;
+    }
+    
+    .collapsible-content.show {
+      max-height: 800px;
+      padding: 12px;
+    }
+    
+    /* 表单组样式 */
+    .form-group {
+      margin-bottom: 12px;
+    }
+    
+    /* 页脚样式 */
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #718096;
+      margin-top: 16px;
+    }
+    
+    /* 网站列表样式 */
+    .websites-list {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    /* 网站项样式 */
+    .website-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      margin-bottom: 4px;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    
+    .website-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    /* 网站URL样式 */
+    .website-url {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-right: 8px;
+    }
+    
+    /* 切换按钮样式 */
+    .toggle-domain-btn {
+      background: transparent;
+      color: #4a5568;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-right: 8px;
+      transition: all 0.2s;
+    }
+    
+    .toggle-domain-btn:hover {
+      background: #e2e8f0;
+    }
+    
+    /* 删除按钮样式 */
+    .delete-website-btn {
+      background: #fed7d7;
+      color: #742a2a;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .delete-website-btn:hover {
+      background: #fc8181;
+      color: white;
+    }
+    
+    /* 网站组样式 */
+    .website-group {
+      margin-bottom: 8px;
+    }
+    
+    /* 子URL容器样式 */
+    .sub-urls-container {
+      margin-left: 24px;
+      border-left: 2px solid #e2e8f0;
+      padding-left: 16px;
+      transition: all 0.3s ease;
+    }
+    
+    /* 子URL项样式 */
+    .sub-url-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      margin-bottom: 4px;
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    
+    .sub-url-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    /* 子URL文本样式 */
+    .sub-url-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-right: 8px;
+      color: #4a5568;
+    }
+    
+    /* 隐藏类 */
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 标题和设置按钮 -->
+    <div style="position: relative;">
+      <h1>网页内容AI总结</h1>
+      <div id="settingsIcon" style="position: absolute; top: 0; right: 0; cursor: pointer; font-size: 20px; color: #718096; padding: 4px; transition: color 0.2s;">
+        ⚙️
+      </div>
+    </div>
+    
+    <!-- 状态信息 -->
+    <div id="status" class="status hidden"></div>
+    
+    <!-- 总结结果区域 -->
+    <div class="card summary-section">
+      <div class="summary-title">总结结果</div>
+      <div id="summaryContent" class="summary-content"></div>
+      <button id="copySummary" class="button button-secondary">复制总结</button>
+    </div>
+    
+    <!-- 生成总结按钮 -->
+    <button id="generateSummary" class="button button-primary">生成总结</button>
+    
+    <!-- 分隔线 -->
+    <div class="divider"></div>
+    
+    <!-- 网站管理区域 -->
+    <button class="collapsible">网站管理</button>
+    <div class="collapsible-content">
+      <div class="form-group">
+        <label class="label">添加网站</label>
+        <input type="url" id="newWebsite" class="input" placeholder="例如：https://example.com">
+        <button id="addWebsite" class="button button-primary">添加</button>
+      </div>
+      
+      <div class="form-group">
+        <label class="label">已索引的网站</label>
+        <div id="websitesList" class="websites-list">
+          <!-- 网站列表将通过JavaScript动态生成 -->
+        </div>
+      </div>
+      
+      <!-- 黑名单设置 -->
+      <div class="form-group">
+        <label class="label">黑名单（黑名单中的域名将不会被索引）</label>
+        <input type="text" id="newBlacklistDomain" class="input" placeholder="例如：example.com 或 *.example.com">
+        <button id="addBlacklist" class="button button-primary">添加到黑名单</button>
+        <div id="blacklistList" class="websites-list" style="margin-top: 8px;">
+          <!-- 黑名单列表将通过JavaScript动态生成 -->
+        </div>
+      </div>
+    </div>
+    
+    <!-- 分隔线 -->
+    <div class="divider"></div>
+    
+    <!-- 设置面板 -->
+    <button class="collapsible">设置</button>
+    <div class="collapsible-content">
+      <!-- API设置 -->
+      <div class="form-group">
+        <label class="label">AI提供商</label>
+        <select id="aiProvider" class="select">
+          <option value="openai">OpenAI</option>
+          <option value="claude">Claude</option>
+          <option value="custom">自定义模型</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label class="label">API密钥</label>
+        <input type="password" id="apiKey" class="input" placeholder="请输入API密钥">
+      </div>
+      
+      <!-- 自定义模型配置（默认隐藏） -->
+      <div id="customModelConfig" class="hidden">
+        <div class="form-group">
+          <label class="label">Base URL</label>
+          <input type="url" id="customBaseUrl" class="input" placeholder="例如：https://api.example.com/v1/chat/completions">
+        </div>
+        
+        <div class="form-group">
+          <label class="label">Model Name</label>
+          <input type="text" id="customModelName" class="input" placeholder="例如：gpt-3.5-turbo">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label class="label">总结长度</label>
+        <select id="summaryLength" class="select">
+          <option value="short">简短（50字以内）</option>
+          <option value="medium" selected>适中（100-200字）</option>
+          <option value="long">详细（300字以上）</option>
+        </select>
+      </div>
+      
+      <button id="saveSettings" class="button button-primary">保存设置</button>
+    </div>
+    
+    <!-- 页脚 -->
+    <div class="footer">
+      网页内容AI总结 v1.0.0
+    </div>
+  </div>
+  
+  <!-- 引入popup.js脚本 -->
+  <script src="popup.js"></script>
+</body>
+</html>

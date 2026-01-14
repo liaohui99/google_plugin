@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "网页内容AI总结",
+  "version": "1.0.0",
+  "description": "自动读取网页内容并通过AI生成总结，帮助您快速获取核心信息",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs",
+    "webNavigation",
+    "clipboardWrite",
+    "pageCapture",
+    "downloads"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://api.openai.com/*",
+    "https://api.anthropic.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ]
+}
